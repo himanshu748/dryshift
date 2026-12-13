@@ -11,7 +11,6 @@ services:
       timeout: 10s
       start_period: 60s
     volumes:
-      - ./module.xml:/dryshift/module.xml:ro
       - ./iris:/dryshift/iris:ro
       - ./data:/dryshift/data:ro
   desk:

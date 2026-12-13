@@ -93,7 +93,24 @@ def install_module():
             installer.write_bytes(payload)
         check("%SYS", ['set sc=$system.OBJ.Load("/dryshift/data/source/ipm.xml","ck")'])
     session("%SYS", 'zpm "enable -map -globally"')
-    output = session("SC", 'zpm "load /dryshift"\nzpm "list"')
+    # Older containers mount iris and data only. Stage the current manifest
+    # alongside the live sources without replacing the container's database.
+    subprocess.run(
+        COMPOSE
+        + [
+            "exec",
+            "-T",
+            "sco",
+            "sh",
+            "-ec",
+            "mkdir -p /tmp/dryshift-ipm && "
+            "ln -sfn /dryshift/iris /tmp/dryshift-ipm/iris && "
+            "cat > /tmp/dryshift-ipm/module.xml",
+        ],
+        input=(ROOT / "module.xml").read_bytes(),
+        check=True,
+    )
+    output = session("SC", 'zpm "load /tmp/dryshift-ipm"\nzpm "list"')
     print(output, flush=True)
     if (
         "[SC|dryshift]" not in output
@@ -113,7 +130,7 @@ if __name__ == "__main__":
     password = config.read_text().strip().split("=", 1)[1]
     if not password.startswith("Ds7!") or not password[4:].isalnum():
         raise ValueError("Unexpected DryShift configuration")
-    subprocess.run(COMPOSE + ["up", "-d", "sco"], check=True)
+    subprocess.run(COMPOSE + ["up", "-d", "--no-recreate", "sco"], check=True)
     for _ in range(90):
         if "SC READY" in session(
             "SC", 'if ##class(Ens.Director).IsProductionRunning() write "SC READY",!'
