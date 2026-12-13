@@ -94,7 +94,7 @@
           {
             "name": "Stock value",
             "expression": "DIVIDE(SUM(Lots[Cents]), 100)",
-            "formatString": "$#,0"
+            "formatString": "$#,0.00"
           },
           {
             "name": "Units",
