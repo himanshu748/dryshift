@@ -4,7 +4,7 @@
 
 Built for the [InterSystems Holiday Rush Supply Chain contest](https://openexchange.intersystems.com/contest/50). The app runs on InterSystems Supply Chain Orchestrator Community Edition 2026.1-1.7.3.
 
-[Try Monday online](https://himanshu748.github.io/dryshift/) · [Watch the 80-second demo](docs/dryshift.mp4) · [Read the shift briefing](docs/shift-lead.pdf)
+[Try Monday online](https://himanshu748.github.io/dryshift/) · [Watch the 80-second demo](https://himanshu748.github.io/dryshift/dryshift.mp4) · [Read the shift briefing](docs/shift-lead.pdf)
 
 ![DryShift shift board with three planned moves on the warehouse map](docs/board.png)
 
@@ -91,7 +91,9 @@ IRIS
 
 Look for `Activate SUCCESS`, `dryshift 1.1.0` and a final `1` for the dashboard.
 
-To build a portable IPM archive of the SCO components, run `zpm "package dryshift -path /tmp/dryshift-package"` in the same SC terminal. IPM appends `.tgz`. Copy the resulting archive into a second SCO instance with IPM enabled and run `zpm "load /tmp/dryshift-package.tgz"` in SC. On a fresh SCO CE instance this completed with `Activate SUCCESS` and installed both Python modules with matching SHA-256 checksums. The full demo uses the installer to supply the data, web interface and initial configuration.
+For a standalone installation of the SCO components, download [DryShift 1.1.0](https://himanshu748.github.io/dryshift/dryshift-1.1.0.tgz) and verify its [SHA-256](https://himanshu748.github.io/dryshift/dryshift-1.1.0.tgz.sha256). Copy the archive into `/tmp` on a fresh SCO CE instance with IPM enabled. In the SC terminal run `zpm "load /tmp/dryshift-1.1.0.tgz"` followed by `zpm "list"`. Expect `Activate SUCCESS` and `dryshift 1.1.0`. This installs the eight classes and both Python modules. The full installer supplies the demo data, dashboard and configuration.
+
+To rebuild the archive from the source installation, run `zpm "package dryshift -path /tmp/dryshift-package"` in SC. IPM appends `.tgz`.
 
 ## Verify the installation
 
@@ -124,14 +126,14 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Embedded Python | [IRIS entry point](iris/Dry/Api.cls) and [two-resource solver](iris/planner.py). Change crew minutes to recalculate. | + |
 | Docker Container Usage | [Compose](compose.yaml) and [installer](install.py) launch the specified SCO release. | + |
 | Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Connection and sample results](#power-bi--where-is-stock-still-exposed) · Desktop validation pending. | + |
-| IPM Package Deployment | [DryShift 1.1.0](module.xml) · [Build, install and verify in SC](#ipm-deployment). Source and archive tested locally. Public registry publication requires a separate Open Exchange submission. | + |
+| IPM Package Deployment | [Download DryShift 1.1.0](https://himanshu748.github.io/dryshift/dryshift-1.1.0.tgz) · [Build, install and verify in SC](#ipm-deployment). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |
 | Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | | |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
-| Video | [Monday walkthrough](docs/dryshift.mp4) · Sam checks the humidity alert, compares moves and assigns the crew, 1 min 20 sec. | + |
+| Video | [Monday walkthrough](https://himanshu748.github.io/dryshift/dryshift.mp4) · Sam checks the humidity alert, compares moves and assigns the crew, 1 min 20 sec. | + |
 
 ## Sources and licenses
 
