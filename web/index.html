@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f8" />
+    <title>DryShift · CrunchCo Distribution</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="#floor"
+          ><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span
+          >DryShift</a
+        >
+        <nav>
+          <a href="#floor">Shift board</a>
+          <a href="#lots">Lot finder</a>
+          <a href="#suppliers">Suppliers</a>
+        </nav>
+        <span class="location"><i data-icon="pin"></i>Harrisburg, PA</span>
+        <button class="avatar" id="help" aria-label="About this shift">
+          <i data-icon="info"></i>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="notice" role="alert" hidden></div>
+      <div id="page"><p role="status">Loading the SCO warehouse…</p></div>
+    </main>
+    <dialog><div id="details"></div></dialog>
+  </body>
+</html>

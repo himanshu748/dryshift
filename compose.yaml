@@ -1,0 +1,18 @@
+services:
+  sco:
+    image: &sco containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    volumes:
+      - ./iris:/dryshift/iris:ro
+      - ./data:/dryshift/data:ro
+  desk:
+    image: *sco
+    working_dir: /dryshift
+    entrypoint: ["/usr/bin/python3", "-B", "desk.py"]
+    volumes:
+      - ./desk.py:/dryshift/desk.py:ro
+      - ./web:/dryshift/web:ro
+      - ./data:/dryshift/data:ro
+    env_file: .env
+    ports:
+      - "127.0.0.1:${DRYSHIFT_PORT:-8094}:8094"
+    depends_on: [sco]
