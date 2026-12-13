@@ -93,7 +93,7 @@ def install_module():
             installer.write_bytes(payload)
         check("%SYS", ['set sc=$system.OBJ.Load("/dryshift/data/source/ipm.xml","ck")'])
     session("%SYS", 'zpm "enable -map -globally"')
-    output = session("SC", 'zpm "load /dryshift/iris"\nzpm "list"')
+    output = session("SC", 'zpm "load /dryshift"\nzpm "list"')
     print(output, flush=True)
     if (
         "[SC|dryshift]" not in output

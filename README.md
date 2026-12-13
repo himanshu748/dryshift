@@ -71,11 +71,11 @@ Dollar amounts use the quantity-weighted purchase cost of each item from the sna
 
 ## IPM deployment
 
-The installer adds IPM 0.10.11 and loads [the package](iris/module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
+The installer adds IPM 0.10.11 and loads [the package](module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
 
 ```sh
 docker compose exec -T sco iris session IRIS -U SC <<'IRIS'
-zpm "load /dryshift/iris"
+zpm "load /dryshift"
 zpm "list"
 write ##class(%DeepSee.UserLibrary.Utils).%FolderItemExists("DryShift/Monday.dashboard"),!
 halt
@@ -83,6 +83,8 @@ IRIS
 ```
 
 Look for `Activate SUCCESS`, `dryshift 1.1.0` and a final `1` for the dashboard.
+
+To build a portable IPM archive of the SCO components, run `zpm "package dryshift -path /tmp/dryshift-package"` in the same SC terminal. IPM appends `.tgz`. Copy the resulting archive into a second SCO instance with IPM enabled and run `zpm "load /tmp/dryshift-package.tgz"` in SC. On a fresh SCO CE instance this completed with `Activate SUCCESS` and installed both Python modules with matching SHA-256 checksums. The full demo uses the installer to supply the data, web interface and initial configuration.
 
 ## Verify the installation
 
@@ -115,7 +117,7 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Embedded Python | [IRIS entry point](iris/Dry/Api.cls) and [two-resource solver](iris/planner.py). Change crew minutes to recalculate. | + |
 | Docker Container Usage | [Compose](compose.yaml) and [installer](install.py) launch the specified SCO release. | + |
 | Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Connection and sample results](#power-bi--where-is-stock-still-exposed) · Desktop validation pending. | + |
-| IPM Package Deployment | [DryShift 1.1.0](iris/module.xml) · [Install and verify in SC](#ipm-deployment). | + |
+| IPM Package Deployment | [DryShift 1.1.0](module.xml) · [Build, install and verify in SC](#ipm-deployment). Source and archive tested locally. Public registry publication requires a separate Open Exchange submission. | + |
 | Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | | |
