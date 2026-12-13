@@ -1,6 +1,15 @@
 services:
   sco:
     image: &sco containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          printf 'if ##class(Ens.Director).IsProductionRunning() write "SC READY",!\nhalt\n'
+          | iris session IRIS -U SC | grep -q 'SC READY'
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
     volumes:
       - ./iris:/dryshift/iris:ro
       - ./data:/dryshift/data:ro
@@ -8,6 +17,15 @@ services:
     image: *sco
     working_dir: /dryshift
     entrypoint: ["/usr/bin/python3", "-B", "desk.py"]
+    healthcheck:
+      test:
+        - CMD
+        - /usr/bin/python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8094/api/board', timeout=8).close()"
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
     volumes:
       - ./desk.py:/dryshift/desk.py:ro
       - ./web:/dryshift/web:ro
