@@ -52,7 +52,7 @@ ClassMethod Suppliers() As %DynamicArray
     While list.%Next() {
         Set names(list.%GetData(1))=list.%GetData(2)
     }
-    Set query=##class(Dry.Briefing).Rows("Supplier deadlines")
+    Set query=##class(Dry.Briefing).Rows(##class(Dry.Briefing).#SupplierMDX)
     For row=1:1:query.%GetRowCount() {
         Do query.%GetOrdinalLabel(.label,2,row)
         Set uid=label(1),name=$get(names(uid),uid)

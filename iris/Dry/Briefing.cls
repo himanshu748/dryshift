@@ -1,6 +1,9 @@
 /// Create the IRIS BI views behind the humidity and supplier sections of the shift report.
 Class Dry.Briefing Extends %RegisteredObject
 {
+Parameter HumidityMDX = "SELECT [Measures].[Peak] ON 0, NON EMPTY [ForecastHour].[H1].[Starts].Members ON 1 FROM [DryForecast]";
+Parameter SupplierMDX = "SELECT {[Measures].[OnTime],[Measures].[MetCount],[Measures].[DueCount]} ON 0, ORDER([Vendor].[H1].[Code].Members,[Measures].[OnTime],BASC) ON 1 FROM [DryDeliveries]";
+
 ClassMethod AddPivot(dashboard As %DeepSee.Dashboard.Definition, name As %String, cube As %String, mdx As %String, row As %Integer)
 {
     Set path="DryShift/"_name_".pivot"
@@ -21,11 +24,9 @@ ClassMethod AddPivot(dashboard As %DeepSee.Dashboard.Definition, name As %String
     Do dashboard.widgets.Insert(widget)
 }
 
-/// Run the saved dashboard query so the PDF and the native dashboard share their data.
-ClassMethod Rows(pivotName As %String) As %DeepSee.ResultSet
+/// The web report needs complete axes even when an analyst filters the native dashboard.
+ClassMethod Rows(mdx As %String) As %DeepSee.ResultSet
 {
-    &sql(SELECT mdx INTO :mdx FROM %DeepSee_Dashboard.Pivot WHERE folderName='DryShift' AND name=:pivotName)
-    If SQLCODE'=0 Throw ##class(%Exception.General).%New("Missing DryShift pivot "_pivotName)
     Set query=##class(%DeepSee.ResultSet).%New()
     $$$ThrowOnError(query.%PrepareMDX(mdx))
     $$$ThrowOnError(query.%Execute())
@@ -38,7 +39,7 @@ ClassMethod Forecast() As %DynamicObject
     Lock +^DryWeatherLock:10 Else  Throw ##class(%Exception.General).%New("Weather feed busy")
     Try {
         Set feed={}.%FromJSON(^DryShift("weather"))
-        Set query=..Rows("Outdoor humidity"),hours=[]
+        Set query=..Rows(..#HumidityMDX),hours=[]
         For row=1:1:query.%GetRowCount() {
             Do query.%GetOrdinalLabel(.label,2,row)
             Do hours.%Push([(label(1)),(+query.%GetOrdinalValue(1,row))])
@@ -60,8 +61,8 @@ ClassMethod Install() As %Status
         Set dashboard=##class(%DeepSee.Dashboard.Definition).%New()
         Set dashboard.folderName="DryShift",dashboard.name="Monday",dashboard.public=1
         Set dashboard.title="DryShift | Harrisburg",dashboard.gridCols=12,dashboard.gridRows=12
-        Do ..AddPivot(dashboard,"Outdoor humidity","DryForecast","SELECT [Measures].[Peak] ON 0, NON EMPTY [ForecastHour].[H1].[Starts].Members ON 1 FROM [DryForecast]",0)
-        Do ..AddPivot(dashboard,"Supplier deadlines","DryDeliveries","SELECT {[Measures].[OnTime],[Measures].[MetCount],[Measures].[DueCount]} ON 0, ORDER([Vendor].[H1].[Code].Members,[Measures].[OnTime],BASC) ON 1 FROM [DryDeliveries]",6)
+        Do ..AddPivot(dashboard,"Outdoor humidity","DryForecast",..#HumidityMDX,0)
+        Do ..AddPivot(dashboard,"Supplier deadlines","DryDeliveries",..#SupplierMDX,6)
         // Restore missing pivots independently of any edits to the dashboard layout.
         If '##class(%DeepSee.UserLibrary.Utils).%FolderItemExists(path) {
             $$$ThrowOnError(dashboard.%Save())

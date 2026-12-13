@@ -41,7 +41,7 @@ Sam has one hour of crew time. The forecast peaks at 93% outside the Harrisburg 
 
 ### PDF reports for IRIS BI
 
-The [Community Opportunity DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) asks for ordered lists of IRIS BI widgets that can be printed as PDFs. [Dry.Briefing](iris/Dry/Briefing.cls) creates the native `DryShift/Monday.dashboard` and two pivots in SC. The web report executes those saved pivot queries through [Dry.Api](iris/Dry/Api.cls), pairs the results with the current move plan and lets Sam hide or reorder sections. The report designer lives in DryShift. Select **Save as PDF** in the browser print dialog for a [handoff like this one](docs/shift-lead.pdf).
+The [Community Opportunity DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) asks for ordered lists of IRIS BI widgets that can be printed as PDFs. [Dry.Briefing](iris/Dry/Briefing.cls) creates the native `DryShift/Monday.dashboard` and two pivots in SC. The web report uses the same MDX definitions as the default widgets. It always reads all 12 hours and all suppliers, even if someone filters their native dashboard. Reinstalling restores missing widgets’ source pivots and preserves existing dashboard and pivot edits. The web report runs the queries through [Dry.Api](iris/Dry/Api.cls), pairs the results with the current move plan and lets Sam hide or reorder sections. The report designer lives in DryShift. Select **Save as PDF** in the browser print dialog for a [handoff like this one](docs/shift-lead.pdf).
 
 ### Power BI · Where is stock still exposed?
 
