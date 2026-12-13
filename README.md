@@ -50,7 +50,7 @@ Open [DryShift.pbip](powerbi/DryShift.pbip) from the cloned repo in current Powe
 1. On Monday replay select **Move**. Expect three bins, 7,728 units, 54 minutes and $66,203 in purchase value.
 2. Select **Still exposed**. Rack B has the most remaining purchase value at $56,560.25. Select B to see the products, bins, expiries and handling times to check if space opens up.
 
-The project and visual definitions passed Microsoft's Fabric JSON schema checks. The example figures were checked against the SCO endpoint on Linux. Power BI Desktop rendering and refresh still need Windows verification.
+Power BI Desktop 2.160.1233.0 on Windows Server 2022 refreshed the report twice using a local replay of the response captured from SCO on Linux. Selecting rack B under **Still exposed** narrowed the table to six bins, 12,609 units and 82 crew minutes. Clearing the selection restored all racks.
 
 ## What SCO runs
 
@@ -125,7 +125,7 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Build Your Own Dataset | [120 lot placements](data/bins.csv), [six rack profiles](data/racks.csv) and [16 handling rules](data/handling.csv) drive the eligibility and move calculation. | + |
 | Embedded Python | [IRIS entry point](iris/Dry/Api.cls) and [two-resource solver](iris/planner.py). Change crew minutes to recalculate. | + |
 | Docker Container Usage | [Compose](compose.yaml) and [installer](install.py) launch the specified SCO release. | + |
-| Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Connection and sample results](#power-bi--where-is-stock-still-exposed) · Desktop validation pending. | + |
+| Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Windows Desktop refresh and filter results](#power-bi--where-is-stock-still-exposed) using a captured SCO response. | + |
 | IPM Package Deployment | [Download DryShift 1.1.0](https://himanshu748.github.io/dryshift/dryshift-1.1.0.tgz) · [Build, install and verify in SC](#ipm-deployment). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |
 | Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
