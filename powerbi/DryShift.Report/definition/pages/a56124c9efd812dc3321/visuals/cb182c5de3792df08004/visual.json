@@ -1,0 +1,144 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "cb182c5de3792df08004",
+  "position": {
+    "x": 284,
+    "y": 348,
+    "width": 976,
+    "height": 348,
+    "z": 4000,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Bin"
+                }
+              },
+              "queryRef": "Lots.Bin",
+              "nativeQueryRef": "Bin"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Product"
+                }
+              },
+              "queryRef": "Lots.Product",
+              "nativeQueryRef": "Product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Expiry"
+                }
+              },
+              "queryRef": "Lots.Expiry",
+              "nativeQueryRef": "Expiry"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Action"
+                }
+              },
+              "queryRef": "Lots.Action",
+              "nativeQueryRef": "Action"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Units"
+                }
+              },
+              "queryRef": "Lots.Units",
+              "nativeQueryRef": "Units"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Crew min"
+                }
+              },
+              "queryRef": "Lots.Crew min",
+              "nativeQueryRef": "Crew min"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Stock value"
+                }
+              },
+              "queryRef": "Lots.Stock value",
+              "nativeQueryRef": "Stock value"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Which bins need attention?'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

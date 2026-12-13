@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "cb182c5de3792df08003",
+  "position": {
+    "x": 284,
+    "y": 16,
+    "width": 976,
+    "height": 310,
+    "z": 3000,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Rack"
+                }
+              },
+              "queryRef": "Lots.Rack",
+              "nativeQueryRef": "Rack"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Action"
+                }
+              },
+              "queryRef": "Lots.Action",
+              "nativeQueryRef": "Action"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lots"
+                    }
+                  },
+                  "Property": "Stock value"
+                }
+              },
+              "queryRef": "Lots.Stock value",
+              "nativeQueryRef": "Stock value"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Purchase value by rack · 20 dry spaces and 60 minutes'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

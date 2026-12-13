@@ -2,8 +2,8 @@ Class Dry.Setup
 {
 ClassMethod Load() [ Language = python ]
 {
-    import runpy
-    runpy.run_path("/dryshift/iris/load.py")["install"]()
+    import dryshift_load
+    dryshift_load.install()
 }
 
 ClassMethod Install() As %Status

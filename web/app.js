@@ -1,5 +1,7 @@
 import { drawMap } from "./map.js";
 
+const replayOnly = document.body.hasAttribute("data-demo");
+
 const $ = (selector) => document.querySelector(selector);
 const page = $("#page");
 const dialog = $("dialog");
@@ -64,6 +66,10 @@ const showError = (msg) => {
   notice.textContent = msg;
 };
 async function get(path, options) {
+  if (replayOnly) {
+    const { replay } = await import("./replay.js");
+    return replay(path);
+  }
   const res = await fetch(path, options);
   const data = await res.json();
   if (!res.ok) throw new Error(data.error);
@@ -107,13 +113,16 @@ function open(title, body) {
   dialog.scrollTop = 0;
   paintIcons();
 }
+function humidityChart(w) {
+  return `<div class="chart">${w.hours.map(([time, rh]) => `<div><small>${rh}%</small><i style="height:${rh}px" class="${rh >= w.threshold ? "high" : ""}"></i><small>${time.slice(11, 13)}h</small></div>`).join("")}</div>`;
+}
 function forecast() {
   const w = board.weather;
   open(
     "Humidity forecast",
     `
     <p>Harrisburg, PA · ${date(w.hours[0][0])} · Eastern time</p>
-    <div class="chart">${w.hours.map(([time, rh]) => `<div><small>${rh}%</small><i style="height:${rh}px" class="${rh >= w.threshold ? "high" : ""}"></i><small>${time.slice(11, 13)}h</small></div>`).join("")}</div>
+    ${humidityChart(w)}
     <h3>${w.issue ? "Open SCO issue · " + w.issue : "No open humidity issue"}</h3>
     <p>DryPeakRH opens an issue at ${w.threshold}% outdoor humidity. Rack values model shelter inside the warehouse. Check conditions on site before moving stock.</p>
     <p><a href="${w.source}" target="_blank" rel="noopener">NWS hourly forecast</a> · ${w.mode === "live" ? "Fetched on request" : "Monday replay"} · Issued ${new Date(w.updated).toLocaleString("en-US", { timeZone: "America/New_York" })} ET</p>
@@ -121,6 +130,13 @@ function forecast() {
     <div class="actions"><button id="replay">Monday replay</button><button id="live" class="primary">Fetch latest NWS</button></div>
     <p id="feed-error" role="alert"></p>`,
   );
+  if (replayOnly) {
+    const controls = dialog.querySelector(".actions");
+    controls.previousElementSibling.textContent =
+      "This demo uses the Monday forecast. Run the Docker edition to refresh NWS and update the SCO issue.";
+    controls.remove();
+    return;
+  }
   for (const mode of ["live", "replay"]) {
     $("#" + mode).onclick = async () => {
       dialog
@@ -359,9 +375,9 @@ function finder() {
         (lot
           ? `<div class="result"><small>Pick from ${lot.bin}</small><strong>${lot.name}</strong><span>${fmt(lot.qty)} units · Expires ${date(lot.expiry)}</span><p>Lot ${lot.id}</p></div>`
           : "<h3>No sellable lots for this date.</h3>") +
-        '<a target="_blank" rel="noopener" href="' +
-        path +
-        '">View IRIS API response ↗</a>';
+        (replayOnly
+          ? ""
+          : `<a target="_blank" rel="noopener" href="${path}">View IRIS API response ↗</a>`);
     } catch (e) {
       if (request === token) result.textContent = e.message;
     }
@@ -374,18 +390,108 @@ function suppliers() {
     <section class="card vendors"><h2>${board.onTime.toFixed(1)}% on time</h2><p>SCO Business KPI · DryOnTime</p>
     ${board.suppliers.map((s) => `<div class="vendor"><div><strong>${s.name}</strong><small>${s.met} of ${s.due} orders on time · ${s.due - s.met} missed</small></div><div class="bar"><i style="width:${s.rate}%"></i></div><b>${s.rate}%</b></div>`).join("")}</section>`;
 }
+const widgets = {
+  humidity: "Outdoor humidity",
+  moves: "Dry room moves",
+  suppliers: "Supplier deadlines",
+};
+const layouts = {
+  "Shift lead": ["humidity", "moves", "suppliers"],
+  "Floor crew": ["moves", "humidity"],
+  Purchasing: ["suppliers", "moves"],
+};
+let audience = "Shift lead";
+
+function briefing() {
+  const key = "dryshift.briefing." + audience;
+  const order =
+    JSON.parse(localStorage.getItem(key)) || layouts[audience].slice();
+  const weather = board.weather;
+  const sections = {
+    humidity: `<p>DryPeakRH · ${weather.peak}% peak · Alert at ${weather.threshold}% · ${weather.issue || "No open issue"}</p>
+      ${humidityChart(weather)}
+      <small>NWS · ${date(weather.hours[0][0])} · Eastern time · ${weather.mode === "live" ? "Live forecast" : "Monday replay"}</small>`,
+    moves: `<p>${money(sum(selected, "cents"))} at purchase cost · ${sum(selected, "slots")} of ${board.slots} spaces · ${sum(selected, "minutes")} of ${board.minutes} min</p>
+      ${selected.map((l) => `<div class="brief-line"><code>${l.bin}</code><span>${short(l.name)} · ${fmt(l.qty)} units<small>${l.sku} · Lot ${l.id}</small></span><b>${l.minutes} min</b></div>`).join("") || "<p>No moves in this plan.</p>"}
+      <small>Simulated rack conditions and handling times · Verify on site before moving.</small>`,
+    suppliers: `<p>DryOnTime · ${board.onTime.toFixed(1)}% received in full by the requested date through Dec 11</p>
+      ${board.suppliers.map((s) => `<div class="brief-line"><span>${s.name}</span><small>${s.due - s.met} missed of ${s.due}</small><b>${s.rate}%</b></div>`).join("")}`,
+  };
+  page.innerHTML = `<div class="heading"><h1>Shift briefing</h1><p>Choose and order the IRIS BI and move plan widgets for each team.</p></div>
+    <div class="briefing">
+      <aside class="card">
+        <label>Report for<select id="team">${Object.keys(layouts)
+          .map(
+            (name) =>
+              `<option ${name === audience ? "selected" : ""}>${name}</option>`,
+          )
+          .join("")}</select></label>
+        ${Object.entries(widgets)
+          .map(
+            ([id, name]) =>
+              `<label class="include"><input type="checkbox" value="${id}" ${order.includes(id) ? "checked" : ""} ${order.length === 1 && order.includes(id) ? "disabled" : ""}>${name}</label>`,
+          )
+          .join("")}
+        <button id="pdf" class="primary">${icon("print")} Print or save PDF</button>
+        <p>Choose Save as PDF in the print dialog. This browser remembers each layout.</p>
+      </aside>
+      <article class="card">
+        <div class="row"><h2>DryShift · ${audience}</h2><small>Harrisburg, PA · ${date(board.day)}</small></div>
+        ${order
+          .map(
+            (
+              id,
+              index,
+            ) => `<section><div class="row"><h3>${widgets[id]}</h3><div class="actions">
+          <button data-index="${index}" data-by="-1" aria-label="Move ${widgets[id]} up" ${index === 0 ? "disabled" : ""}>↑</button>
+          <button data-index="${index}" data-by="1" aria-label="Move ${widgets[id]} down" ${index === order.length - 1 ? "disabled" : ""}>↓</button>
+        </div></div>${sections[id]}</section>`,
+          )
+          .join("")}
+      </article>
+    </div>`;
+  $("#team").onchange = (event) => {
+    audience = event.target.value;
+    briefing();
+  };
+  function save(next) {
+    localStorage.setItem(key, JSON.stringify(next));
+    briefing();
+  }
+  page.querySelectorAll(".include input").forEach((input) => {
+    input.onchange = () =>
+      save(
+        input.checked
+          ? [...order, input.value]
+          : order.filter((id) => id !== input.value),
+      );
+  });
+  page.querySelectorAll("[data-by]").forEach((button) => {
+    button.onclick = () => {
+      const i = Number(button.dataset.index);
+      const j = i + Number(button.dataset.by);
+      [order[i], order[j]] = [order[j], order[i]];
+      save(order);
+    };
+  });
+  $("#pdf").onclick = () => window.print();
+  paintIcons();
+}
+
 function render() {
   if (!board) return;
-  const section =
-    location.hash === "#lots"
-      ? "lots"
-      : location.hash === "#suppliers"
-        ? "suppliers"
-        : "floor";
+  const routes = new Map([
+    ["floor", dashboard],
+    ["lots", finder],
+    ["suppliers", suppliers],
+    ["briefing", briefing],
+  ]);
+  const hash = location.hash.slice(1);
+  const section = routes.has(hash) ? hash : "floor";
   document
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("current", a.hash === "#" + section));
-  ({ floor: dashboard, lots: finder, suppliers })[section]();
+  routes.get(section)();
   paintIcons();
 }
 $("#help").onclick = about;

@@ -4,6 +4,7 @@ from datetime import date
 import itertools
 import json
 import os
+from pathlib import Path
 import unittest
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -68,6 +69,8 @@ class Monday(unittest.TestCase):
         weather = self.board["weather"]
         self.assertEqual(weather["mode"], "replay", "Select Monday replay first")
         self.assertEqual(weather["peak"], 93)
+        replay = Path(__file__).parents[1] / "data/monday.json"
+        self.assertEqual(weather["hours"], json.loads(replay.read_text())["hours"])
         self.assertEqual(weather["issue"], "DryShift-LOC-WARE-001")
         lots = self.board["lots"]
         self.assertEqual(len(lots), 119)
@@ -82,6 +85,11 @@ class Monday(unittest.TestCase):
         )
         self.assertEqual(get("board?slots=0")["selected"], [])
         self.assertEqual(get("board?minutes=0")["selected"], [])
+        smaller = get("board?slots=19")
+        self.assertEqual(
+            {lot["bin"] for lot in lots if lot["id"] in smaller["selected"]},
+            {"A-08", "C-08", "C-14"},
+        )
 
     def test_iris_pick_and_boundaries(self):
         self.assertEqual(get("lots/PART002?day=2026-12-11")["lot"]["qty"], 1560)

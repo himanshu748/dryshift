@@ -1,4 +1,7 @@
 .env
 __pycache__/
 data/source/
+data/crunchco.zip
 .venv/
+**/.pbi/
+*.pbix
