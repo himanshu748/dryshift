@@ -73,9 +73,16 @@ Dollar amounts use the quantity-weighted purchase cost of each item from the sna
 
 The installer adds IPM 0.10.11 and loads [the package](module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
 
+Run `python3 install.py` first when upgrading a pre-IPM installation. It reuses the SCO container with its existing health check and preserves saved dashboard layouts and pivot filters. These reload commands send the current manifest to that container using the original source mount.
+
 ```sh
+docker compose exec -T sco sh -ec '
+  mkdir -p /tmp/dryshift-ipm
+  ln -sfn /dryshift/iris /tmp/dryshift-ipm/iris
+  cat > /tmp/dryshift-ipm/module.xml
+' < module.xml &&
 docker compose exec -T sco iris session IRIS -U SC <<'IRIS'
-zpm "load /dryshift"
+zpm "load /tmp/dryshift-ipm"
 zpm "list"
 write ##class(%DeepSee.UserLibrary.Utils).%FolderItemExists("DryShift/Monday.dashboard"),!
 halt
