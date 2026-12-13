@@ -1,0 +1,113 @@
+{
+  "name": "DryShift",
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Lots",
+        "columns": [
+          {
+            "name": "Bin",
+            "dataType": "string",
+            "sourceColumn": "Bin",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Rack",
+            "dataType": "string",
+            "sourceColumn": "Rack",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Action",
+            "dataType": "string",
+            "sourceColumn": "Action",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Product",
+            "dataType": "string",
+            "sourceColumn": "Product",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Expiry",
+            "dataType": "string",
+            "sourceColumn": "Expiry",
+            "summarizeBy": "none",
+            "isHidden": false
+          },
+          {
+            "name": "Quantity",
+            "dataType": "int64",
+            "sourceColumn": "Quantity",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Minutes",
+            "dataType": "int64",
+            "sourceColumn": "Minutes",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Cents",
+            "dataType": "int64",
+            "sourceColumn": "Cents",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Lots",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Plan = Json.Document(Web.Contents(\"http://127.0.0.1:8094/api/board\", [Query=[slots=\"20\", minutes=\"60\"]])),",
+                "    Stock = Table.FromRecords(Plan[lots]),",
+                "    WithRack = Table.AddColumn(Stock, \"Rack\", each Text.Start([bin], 1), type text),",
+                "    WithAction = Table.AddColumn(WithRack, \"Action\", each",
+                "        if List.Contains(Plan[selected], [id]) then \"Move\"",
+                "        else if not [eligible] then \"Hold\"",
+                "        else if [exposed] then \"Still exposed\"",
+                "        else \"Clear\", type text),",
+                "    Renamed = Table.RenameColumns(WithAction, {{\"bin\",\"Bin\"},{\"name\",\"Product\"},{\"expiry\",\"Expiry\"},{\"qty\",\"Quantity\"},{\"minutes\",\"Minutes\"},{\"cents\",\"Cents\"}}),",
+                "    Typed = Table.TransformColumnTypes(Renamed, {{\"Bin\",type text},{\"Product\",type text},{\"Expiry\",type text},{\"Quantity\",Int64.Type},{\"Minutes\",Int64.Type},{\"Cents\",Int64.Type}})",
+                "in",
+                "    Table.SelectColumns(Typed, {\"Bin\", \"Rack\", \"Action\", \"Product\", \"Expiry\", \"Quantity\", \"Minutes\", \"Cents\"})"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Stock value",
+            "expression": "DIVIDE(SUM(Lots[Cents]), 100)",
+            "formatString": "$#,0"
+          },
+          {
+            "name": "Units",
+            "expression": "SUM(Lots[Quantity])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Crew min",
+            "expression": "SUM(Lots[Minutes])",
+            "formatString": "#,0"
+          }
+        ]
+      }
+    ]
+  }
+}

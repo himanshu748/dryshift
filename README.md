@@ -4,9 +4,15 @@
 
 Built for the [InterSystems Holiday Rush Supply Chain contest](https://openexchange.intersystems.com/contest/50). The app runs on InterSystems Supply Chain Orchestrator Community Edition 2026.1-1.7.3.
 
+[Try Monday online](https://himanshu748.github.io/dryshift/) · [Watch the 80-second demo](docs/dryshift.mp4) · [Read the shift briefing](docs/shift-lead.pdf)
+
+![DryShift shift board with three planned moves on the warehouse map](docs/board.png)
+
+The public demo runs the same interface on an exported SCO snapshot. Try decreasing the dry room to 19 spaces. C-14 replaces C-15, reducing the purchase value moved by $1,980. The [exporter](export_demo.py) uses both planning policies for all 4,961 combinations of space and time. The [browser replay](web/replay.js) also handles date-based lot picks. Run the Docker edition for live NWS updates, native issues, IRIS REST calls and Power BI refresh.
+
 ## Run it
 
-1. Install Git, Python 3.10+ and Docker with the Compose v2 or newer plugin. Start Docker with Linux containers. The initial pull requires access to containers.intersystems.com.
+1. Install Git, Python 3.10+ and Docker with the Compose v2 or newer plugin. Start Docker with Linux containers. First install requires access to containers.intersystems.com, codeload.github.com and pm.community.intersystems.com.
 2. Run these commands in a terminal.
 
    ```sh
@@ -15,9 +21,9 @@ Built for the [InterSystems Holiday Rush Supply Chain contest](https://openexcha
    python3 install.py
    ```
 
-3. Wait for both KPI values and the ready message. Open [the shift board](http://127.0.0.1:8094). All data, fonts and Monday weather are included. Fetching a new forecast requires access to api.weather.gov.
+3. Wait for both KPI values and the ready message. Open [the shift board](http://127.0.0.1:8094). The installer caches and verifies the official data and IPM installer. Fonts and Monday weather ship with the app. Fetching a new forecast requires access to api.weather.gov.
 
-The installer starts an isolated SCO instance, imports the eight source tables, compiles the IRIS classes, registers the REST application, adds the weather service to the running SCO production and registers both Business KPIs. The browser connects only to the local dashboard. The installer generates an administrative demo credential in the ignored local `.env` for the internal connection to this disposable instance.
+The installer starts an isolated SCO instance, loads the DryShift IPM module, imports the eight source tables, registers the REST application, adds the weather service to the running SCO production and registers both Business KPIs. The browser connects only to the local dashboard. The installer generates an administrative demo credential in the ignored local `.env` for the internal connection to this disposable instance.
 
 To change ports, set `DRYSHIFT_PORT` in your shell before installation and verification. To stop and resume, use `docker compose stop` and `docker compose start`. Running `python3 install.py` again refreshes the application using the existing snapshot. For a clean reset, `docker compose down` removes the local SCO instance and its data, then `python3 install.py` recreates it. Inspect startup failures with `docker compose logs sco desk`.
 
@@ -31,14 +37,28 @@ Sam has one hour of crew time. The forecast peaks at 93% outside the Harrisburg 
 4. Open **Review 3 moves** for the printable sheet with bin, lot ID, quantity, expiry and estimated handling time. Checks persist in this browser for the selected set. Sam confirms physical moves in the warehouse inventory system.
 5. For packing, use **Lot finder**. Choose peppermint bark (PART002) and December 11 to pick 1,560 units expiring January 2. Change the date to December 14. The first lot now has only 19 days left, so the API picks the 880 units expiring January 9.
 6. Open **Suppliers** to plan calls. Prairie Crunch Snacks missed 88 of 199 deadlines. Golden Oven Bakery missed 93 of 221. Across all suppliers, 1,006 of 1,267 due purchase orders arrived in full on time.
+7. In **Briefing**, choose **Floor crew**, move Outdoor humidity to the top, then choose **Print or save PDF**. Switch to **Purchasing** to put supplier calls first. Each team has its own saved widget list in this browser.
+
+### PDF reports for IRIS BI
+
+The [Community Opportunity DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) asks for ordered lists of IRIS BI widgets that can be printed as PDFs. [Dry.Briefing](iris/Dry/Briefing.cls) creates the native `DryShift/Monday.dashboard` and two pivots in SC. The web report executes those saved pivot queries through [Dry.Api](iris/Dry/Api.cls), pairs the results with the current move plan and lets Sam hide or reorder sections. The report designer lives in DryShift. Select **Save as PDF** in the browser print dialog for a [handoff like this one](docs/shift-lead.pdf).
+
+### Power BI · Where is stock still exposed?
+
+Open [DryShift.pbip](powerbi/DryShift.pbip) from the cloned repo in current Power BI Desktop for Windows with Power BI projects and PBIR enabled. Start the local Docker edition on port 8094 first. Choose **Refresh** and **Anonymous** for the local source. The [Power Query model](powerbi/DryShift.SemanticModel/model.bim) imports the current IRIS plan for 20 spaces and 60 minutes. These parameters are independent of the browser controls.
+
+1. On Monday replay select **Move**. Expect three bins, 7,728 units, 54 minutes and $66,203 in purchase value.
+2. Select **Still exposed**. Rack B has the most remaining purchase value at $56,560.25. Select B to see the products, bins, expiries and handling times to check if space opens up.
+
+The project and visual definitions passed Microsoft's Fabric JSON schema checks. The example figures were checked against the SCO endpoint on Linux. Power BI Desktop rendering and refresh still need Windows verification.
 
 ## What SCO runs
 
 | Warehouse question | Implementation |
 | --- | --- |
-| Who delivers on time? | [Receipt facts](iris/load.py) join PO and shipment lines. Only delivered quantities received by the requested calendar date count. Every line must be complete. Each order due through Dec 11 counts once. [DryDeliveries](iris/Deliveries.cls) exposes the supplier dimension and the DryOnTime Business KPI. |
-| What can ship? | [Dry.Api](iris/Api.cls) serves IRIS REST in SC. [Embedded Python](iris/planner.py) reads SC_Data.ProductInventory at LOC-WARE-001, orders by expiration timestamp and UID, and requires positive quantity and expiry strictly after ship date plus 21 calendar days. A missing eligible lot returns JSON null. |
-| Should we open an issue? | [DryShift Weather](iris/Weather.cls) is an Ens.BusinessService in SC.Core.BP.SCDefaultProduction. It persists the NWS hours, rebuilds [DryForecast](iris/Forecast.cls), evaluates the DryPeakRH Business KPI and opens, updates or closes one SC_Data.Issue per warehouse. A failed NWS fetch leaves the previous feed in place. |
+| Who delivers on time? | [Receipt facts](iris/load.py) join PO and shipment lines. Only delivered quantities received by the requested calendar date count. Every line must be complete. Each order due through Dec 11 counts once. [DryDeliveries](iris/Dry/Deliveries.cls) exposes the supplier dimension and the DryOnTime Business KPI. |
+| What can ship? | [Dry.Api](iris/Dry/Api.cls) serves IRIS REST in SC. [Embedded Python](iris/planner.py) reads SC_Data.ProductInventory at LOC-WARE-001, orders by expiration timestamp and UID, and requires positive quantity and expiry strictly after ship date plus 21 calendar days. A missing eligible lot returns JSON null. |
+| Should we open an issue? | [DryShift Weather](iris/Dry/Weather.cls) is an Ens.BusinessService in SC.Core.BP.SCDefaultProduction. It persists the NWS hours, rebuilds [DryForecast](iris/Dry/Forecast.cls), evaluates the DryPeakRH Business KPI and opens, updates or closes one SC_Data.Issue per warehouse. A failed NWS fetch leaves the previous feed in place. |
 | Which lots should move? | The [dashboard](web/app.js) combines the SCO KPI, supplier MDX slices, expiry holds and the [rack map](web/map.js). The [planner](iris/planner.py) runs inside IRIS. Docker's second container serves the interface and forwards a small set of routes to IRIS. |
 
 ### Planning assumptions
@@ -48,6 +68,21 @@ All inventory stays anchored to the Dec 11 snapshot and the board uses Dec 14 as
 The solver considers each exposed lot once. It rounds space up to whole pallet positions and charges two minutes per position plus the rack's travel time. A two-dimensional dynamic program keeps the highest purchase value in cents for each feasible pair of spaces and minutes. Equal values favor less time, then fewer spaces. The comparison walks exposed lots in expiry order and takes each lot that still fits. Shipping picks always use FEFO.
 
 Dollar amounts use the quantity-weighted purchase cost of each item from the snapshot. The difference measures stock value relocated. Actual spoilage and savings depend on warehouse conditions.
+
+## IPM deployment
+
+The installer adds IPM 0.10.11 and loads [the package](iris/module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
+
+```sh
+docker compose exec -T sco iris session IRIS -U SC <<'IRIS'
+zpm "load /dryshift/iris"
+zpm "list"
+write ##class(%DeepSee.UserLibrary.Utils).%FolderItemExists("DryShift/Monday.dashboard"),!
+halt
+IRIS
+```
+
+Look for `Activate SUCCESS`, `dryshift 1.1.0` and a final `1` for the dashboard.
 
 ## Verify the installation
 
@@ -77,20 +112,20 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
 | Build Your Own Dataset | [120 lot placements](data/bins.csv), [six rack profiles](data/racks.csv) and [16 handling rules](data/handling.csv) drive the eligibility and move calculation. | + |
-| Embedded Python | [IRIS entry point](iris/Api.cls) and [two-resource solver](iris/planner.py). Change crew minutes to recalculate. | + |
+| Embedded Python | [IRIS entry point](iris/Dry/Api.cls) and [two-resource solver](iris/planner.py). Change crew minutes to recalculate. | + |
 | Docker Container Usage | [Compose](compose.yaml) and [installer](install.py) launch the specified SCO release. | + |
-| Business Intelligence Visualization | | |
-| IPM Package Deployment | | |
-| Online Demo | | |
-| Implement an InterSystems Community Idea | | |
+| Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Connection and sample results](#power-bi--where-is-stock-still-exposed) · Desktop validation pending. | + |
+| IPM Package Deployment | [DryShift 1.1.0](iris/module.xml) · [Install and verify in SC](#ipm-deployment). | + |
+| Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
+| Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | | |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
-| Video | | |
+| Video | [Monday walkthrough](docs/dryshift.mp4) · Sam checks the humidity alert, compares moves and assigns the crew, 1 min 20 sec. | + |
 
 ## Sources and licenses
 
-- [CrunchCo snapshot](https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset) · The bundled [archive](data/crunchco.zip) contains the eight CSVs used here and InterSystems Corporation's MIT license.
+- [CrunchCo snapshot](https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset) · The installer checks [SHA-256 digests](data/source.sha256) for eight CSVs and InterSystems Corporation's MIT license before loading.
 - [NWS Harrisburg forecast](https://api.weather.gov/gridpoints/CTP/109,38/forecast/hourly) · Grid CTP 109,38 for the [warehouse coordinates](https://api.weather.gov/points/40.2641,-76.7954). The [replay](data/monday.json) retains the issue time and 12 hourly humidity values from the Dec 13 forecast.
 - [Geist](web/OFL.txt) · SIL Open Font License. DryShift source uses the [MIT License](LICENSE).

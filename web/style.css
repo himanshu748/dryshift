@@ -1,6 +1,6 @@
 @font-face {
   font-family: Geist;
-  src: url("/geist.woff2") format("woff2");
+  src: url("./geist.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -29,6 +29,12 @@ body {
   max-width: 1360px;
   margin: auto;
   padding: 0 clamp(22px, 4.8vw, 72px);
+}
+.demo {
+  text-align: center;
+  padding: 8px;
+  font-size: 13px;
+  background: var(--pale);
 }
 header {
   background: white;
@@ -879,7 +885,133 @@ input {
     font-size: 12px;
   }
 }
+.briefing {
+  display: grid;
+  grid-template-columns: 282px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  padding-bottom: 30px;
+}
+.briefing aside,
+.briefing article {
+  padding: 24px;
+}
+.briefing select {
+  margin: 8px 0 18px;
+}
+.briefing .include {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.include input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+  margin: 0;
+}
+#pdf {
+  margin-top: 20px;
+  width: 100%;
+}
+.briefing aside p {
+  font-size: 12px;
+  margin: 12px 0 0;
+}
+.briefing section {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  break-inside: avoid;
+}
+.briefing h3,
+.briefing .actions {
+  margin: 0;
+}
+.briefing .actions button {
+  padding: 4px 9px;
+}
+.briefing section p {
+  margin: 4px 0 12px;
+}
+.briefing section > small {
+  margin-top: 10px;
+}
+.brief-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+}
+.brief-line span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.brief-line b {
+  min-width: 52px;
+  text-align: right;
+}
+@media (max-width: 920px) {
+  .briefing {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 700px) {
+  nav {
+    gap: 12px;
+    margin-left: 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    justify-content: space-between;
+    gap: 4px;
+    font-size: clamp(11px, 3.3vw, 13px);
+  }
+  .briefing aside,
+  .briefing article {
+    padding: 14px;
+  }
+  .brief-line {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .briefing .chart {
+    gap: 1px;
+  }
+  .briefing .chart small {
+    font-size: 9px;
+  }
+}
 @media print {
+  body:has(.briefing) {
+    background: white;
+    print-color-adjust: exact;
+  }
+  body:has(.briefing) header,
+  .demo,
+  body:has(.briefing) .heading,
+  .briefing aside,
+  .briefing .actions {
+    display: none;
+  }
+  body:has(.briefing) .wrap,
+  .briefing,
+  .briefing article {
+    display: block;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .briefing section {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .brief-line {
+    padding: 4px 0;
+  }
   body:has(dialog[open]) > :not(dialog) {
     display: none;
   }

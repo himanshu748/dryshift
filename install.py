@@ -1,16 +1,55 @@
 """Bootstrap the isolated DryShift Community Edition instance with Docker Compose."""
 
+import hashlib
+import io
 import os
 from pathlib import Path
 import secrets
 import subprocess
 import time
 import urllib.request
+import zipfile
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 COMPOSE = ["docker", "compose"]
 URL = "http://127.0.0.1:" + os.getenv("DRYSHIFT_PORT", "8094")
+SNAPSHOT = "90f15b90705043aab2cd79092db925acc3604a62"
+REPO = "isc-chlangle/sc-developer-contest-setup"
+IPM = "https://pm.community.intersystems.com/packages/zpm/0.10.11/installer"
+IPM_HASH = "dd992e92e0958c5cbcb304d7cb73abece561a1b35e76bf1e83746e5fdc070908"
+
+
+def fetch_data():
+    target = ROOT / "data/crunchco.zip"
+    checksums = [
+        line.split() for line in (ROOT / "data/source.sha256").read_text().splitlines()
+    ]
+    if target.exists():
+        try:
+            with zipfile.ZipFile(target) as existing:
+                if all(
+                    hashlib.sha256(existing.read(name)).hexdigest() == digest
+                    for digest, name in checksums
+                ):
+                    return
+        except (KeyError, zipfile.BadZipFile):
+            pass
+    with urllib.request.urlopen(
+        f"https://codeload.github.com/{REPO}/zip/{SNAPSHOT}", timeout=90
+    ) as response:
+        archive = io.BytesIO(response.read())
+    temporary = target.with_suffix(".part")
+    with zipfile.ZipFile(archive) as source, zipfile.ZipFile(
+        temporary, "w", zipfile.ZIP_DEFLATED
+    ) as dest:
+        for digest, name in checksums:
+            path = name if name == "LICENSE" else "dataset/" + name
+            content = source.read(f"sc-developer-contest-setup-{SNAPSHOT}/{path}")
+            if hashlib.sha256(content).hexdigest() != digest:
+                raise RuntimeError(f"Unexpected contest snapshot contents in {name}")
+            dest.writestr(name, content)
+    temporary.replace(target)
 
 
 def session(namespace, commands):
@@ -19,7 +58,7 @@ def session(namespace, commands):
         input=commands + "\nhalt\n",
         text=True,
         capture_output=True,
-        timeout=150,
+        timeout=300,
     )
     return result.stdout + result.stderr
 
@@ -37,7 +76,35 @@ def check(namespace, steps):
         raise RuntimeError(output.replace(password, "***"))
 
 
+def install_module():
+    probe = 'if ##class(%Dictionary.CompiledClass).%ExistsId("%IPM.Main") write "IPM READY",!'
+    if "IPM READY" not in session("%SYS", probe):
+        cache = ROOT / "data/source"
+        cache.mkdir(exist_ok=True)
+        installer = cache / "ipm.xml"
+        if (
+            not installer.exists()
+            or hashlib.sha256(installer.read_bytes()).hexdigest() != IPM_HASH
+        ):
+            with urllib.request.urlopen(IPM, timeout=90) as response:
+                payload = response.read()
+            if hashlib.sha256(payload).hexdigest() != IPM_HASH:
+                raise RuntimeError("IPM installer checksum mismatch")
+            installer.write_bytes(payload)
+        check("%SYS", ['set sc=$system.OBJ.Load("/dryshift/data/source/ipm.xml","ck")'])
+    session("%SYS", 'zpm "enable -map -globally"')
+    output = session("SC", 'zpm "load /dryshift/iris"\nzpm "list"')
+    print(output, flush=True)
+    if (
+        "[SC|dryshift]" not in output
+        or "Activate SUCCESS" not in output
+        or "ERROR" in output
+    ):
+        raise RuntimeError("IPM module install failed")
+
+
 if __name__ == "__main__":
+    fetch_data()
     config = ROOT / ".env"
     if not config.exists() or not config.stat().st_size:
         config.touch(mode=0o600, exist_ok=True)
@@ -58,13 +125,8 @@ if __name__ == "__main__":
             "SCO production did not start. Inspect docker compose logs sco."
         )
     print("Loading SCO data and compiling IRIS classes...", flush=True)
-    check(
-        "SC",
-        [
-            'set sc=$system.OBJ.LoadDir("/dryshift/iris","ck",,1)',
-            "set sc=##class(Dry.Setup).Install()",
-        ],
-    )
+    install_module()
+    check("SC", ["set sc=##class(Dry.Setup).Install()"])
     check(
         "%SYS",
         [
@@ -78,6 +140,7 @@ if __name__ == "__main__":
     subprocess.run(
         COMPOSE + ["run", "--rm", "--no-deps", "desk", "bootstrap"], check=True
     )
+    check("SC", ["set sc=##class(Dry.Briefing).Install()"])
     subprocess.run(
         COMPOSE + ["up", "-d", "--no-deps", "--force-recreate", "desk"], check=True
     )

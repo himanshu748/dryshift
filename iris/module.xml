@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="dryshift.ZPM">
+    <Module>
+      <Name>dryshift</Name>
+      <Version>1.1.0</Version>
+      <Description>DryShift warehouse cubes, weather service and REST dispatch for the SC namespace in Supply Chain Orchestrator.</Description>
+      <Packaging>module</Packaging>
+      <Resource Name="Dry.PKG"/>
+      <FileCopy Name="planner.py" Target="${mgrdir}python/dryshift_planner.py"/>
+      <FileCopy Name="load.py" Target="${mgrdir}python/dryshift_load.py"/>
+    </Module>
+  </Document>
+</Export>

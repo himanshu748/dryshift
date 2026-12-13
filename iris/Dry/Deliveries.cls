@@ -1,4 +1,4 @@
-Class Dry.Deliveries Extends %DeepSee.CubeDefinition
+Class Dry.Deliveries Extends %DeepSee.CubeDefinition [ DependsOn = Dry.Receipt ]
 {
 XData Cube [ XMLNamespace = "http://www.intersystems.com/deepsee" ]
 {
