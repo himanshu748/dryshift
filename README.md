@@ -140,8 +140,8 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | First bug: [#72](https://github.com/intersystems-community/sco-bug-reports/issues/72) OpenAPI marks only `uid` required, the API demands `siteLocationId`/`lineNumber`. Second bug: [#73](https://github.com/intersystems-community/sco-bug-reports/issues/73) OpenAPI gives the wrong type for `hasContract` and `weight`. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
 | Complete the Survey | Submitted the SCO contest participant questionnaire on Dec 14, 2026 with this app's Open Exchange link. | + |
-| First Article on Developer Community | | |
-| Second Article on Developer Community | | |
+| First Article on Developer Community | Published Dec 14, 2026: https://community.intersystems.com/post/weather-forecast-sco-issue-humidity-alerts-intersystems-supply-chain-orchestrator | + |
+| Second Article on Developer Community | Published Dec 14, 2026: https://community.intersystems.com/post/20-spaces-60-minutes-two-resource-planner-embedded-python-and-printable-iris-bi-briefings | + |
 | Video | [Monday walkthrough](https://himanshu748.github.io/dryshift/dryshift.mp4) · Sam checks the humidity alert, compares moves and assigns the crew, 1 min 20 sec. | + |
 
 ## Sources and licenses
