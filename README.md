@@ -139,7 +139,7 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | First bug: [#72](https://github.com/intersystems-community/sco-bug-reports/issues/72) OpenAPI marks only `uid` required, the API demands `siteLocationId`/`lineNumber`. Second bug: [#73](https://github.com/intersystems-community/sco-bug-reports/issues/73) OpenAPI gives the wrong type for `hasContract` and `weight`. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
-| Complete the Survey | | |
+| Complete the Survey | Submitted the SCO contest participant questionnaire on Dec 14, 2026 with this app's Open Exchange link. | + |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
 | Video | [Monday walkthrough](https://himanshu748.github.io/dryshift/dryshift.mp4) · Sam checks the humidity alert, compares moves and assigns the crew, 1 min 20 sec. | + |
