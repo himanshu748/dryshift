@@ -138,7 +138,7 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | IPM Package Deployment | Published on the public IPM registry as [`dryshift` 1.1.0](https://pm.community.intersystems.com/packages/dryshift): `zpm "install dryshift"` then `zpm "list"` ([install and verify](#ipm-deployment)). Registry archive checked on a fresh SCO CE instance (`Activate SUCCESS`). Offline copy: [dryshift-1.1.0.tgz](https://himanshu748.github.io/dryshift/dryshift-1.1.0.tgz). | + |
 | Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
-| Find a Bug in Supply Chain Orchestrator | | |
+| Find a Bug in Supply Chain Orchestrator | First bug: [#72](https://github.com/intersystems-community/sco-bug-reports/issues/72) OpenAPI marks only `uid` required, the API demands `siteLocationId`/`lineNumber`. Second bug: [#73](https://github.com/intersystems-community/sco-bug-reports/issues/73) OpenAPI gives the wrong type for `hasContract` and `weight`. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
