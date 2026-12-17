@@ -35,17 +35,30 @@ def fetch_data():
                     return
         except (KeyError, zipfile.BadZipFile):
             pass
-    with urllib.request.urlopen(
-        f"https://codeload.github.com/{REPO}/zip/{SNAPSHOT}", timeout=90
-    ) as response:
-        archive = io.BytesIO(response.read())
+    try:
+        with urllib.request.urlopen(
+            f"https://codeload.github.com/{REPO}/zip/{SNAPSHOT}", timeout=90
+        ) as response:
+            archive = zipfile.ZipFile(io.BytesIO(response.read()))
+
+        def read(path):
+            return archive.read(f"sc-developer-contest-setup-{SNAPSHOT}/{path}")
+
+    except OSError as error:
+        # Some networks block codeload.github.com. Fall back to the same pinned
+        # commit file by file; the SHA-256 check below still applies.
+        print(f"Archive download failed ({error}); fetching files one by one")
+
+        def read(path):
+            url = f"https://raw.githubusercontent.com/{REPO}/{SNAPSHOT}/{path}"
+            with urllib.request.urlopen(url, timeout=90) as response:
+                return response.read()
+
     temporary = target.with_suffix(".part")
-    with zipfile.ZipFile(archive) as source, zipfile.ZipFile(
-        temporary, "w", zipfile.ZIP_DEFLATED
-    ) as dest:
+    with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as dest:
         for digest, name in checksums:
             path = name if name == "LICENSE" else "dataset/" + name
-            content = source.read(f"sc-developer-contest-setup-{SNAPSHOT}/{path}")
+            content = read(path)
             if hashlib.sha256(content).hexdigest() != digest:
                 raise RuntimeError(f"Unexpected contest snapshot contents in {name}")
             dest.writestr(name, content)

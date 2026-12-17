@@ -12,7 +12,7 @@ The public demo runs the same interface on an exported SCO snapshot. Try decreas
 
 ## Run it
 
-1. Install Git, Python 3.10+ and Docker with the Compose v2 or newer plugin. Start Docker with Linux containers. First install requires access to containers.intersystems.com, codeload.github.com and pm.community.intersystems.com.
+1. Install Git, Python 3.10+ and Docker with the Compose v2 or newer plugin. Start Docker with Linux containers. First install requires access to containers.intersystems.com, pm.community.intersystems.com and GitHub (codeload.github.com, or raw.githubusercontent.com as a fallback).
 2. Run these commands in a terminal.
 
    ```sh
