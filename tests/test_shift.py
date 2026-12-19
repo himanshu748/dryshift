@@ -1,13 +1,15 @@
 """Regression checks against the installed Monday replay and the planner in isolation."""
 
 from datetime import date
+import base64
 import itertools
 import json
 import os
+import re
 from pathlib import Path
 import unittest
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from iris.planner import eligible, optimize
 
@@ -100,3 +102,38 @@ class Monday(unittest.TestCase):
             with self.assertRaises(HTTPError) as raised:
                 get(path)
             self.assertEqual(raised.exception.code, 400)
+
+
+class ReportStudio(unittest.TestCase):
+    """DeepSeeWeb on the SCO web server ships Report Studio (Ideas Portal DPI-I-282)."""
+
+    base = "http://127.0.0.1:" + os.getenv("DRYSHIFT_IRIS_PORT", "52794")
+
+    def fetch(self, path, payload=None):
+        key = (Path(__file__).parents[1] / ".env").read_text().strip().split("=", 1)[1]
+        auth = base64.b64encode(("DryDesk:" + key).encode()).decode()
+        req = Request(
+            self.base + path,
+            data=json.dumps(payload).encode() if payload is not None else None,
+            headers={"Authorization": "Basic " + auth, "Content-Type": "application/json"},
+        )
+        with urlopen(req, timeout=20) as response:
+            return response.read().decode()
+
+    def test_studio_is_in_the_deployed_deepseeweb(self):
+        index = self.fetch("/dsw/index.html")
+        main = re.search(r"main-[A-Z0-9]+\.js", index).group(0)
+        bundle = self.fetch("/dsw/" + main)
+        self.assertIn("reportStudioHint", bundle)
+        self.assertIn("report-studio", bundle)
+
+    def test_dashboard_widgets_reach_deepseeweb(self):
+        dash = json.loads(
+            self.fetch(
+                "/MDX2JSON/Dashboard?Namespace=SC",
+                {"Dashboard": "DryShift/Monday.dashboard"},
+            )
+        )
+        self.assertEqual(
+            sorted(w["name"] for w in dash["widgets"]), ["DryDeliveries", "DryForecast"]
+        )

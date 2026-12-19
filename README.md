@@ -25,7 +25,7 @@ The public demo runs the same interface on an exported SCO snapshot. Try decreas
 
 The installer starts an isolated SCO instance, loads the DryShift IPM module, imports the eight source tables, registers the REST application, adds the weather service to the running SCO production and registers both Business KPIs. The browser connects only to the local dashboard. The installer generates an administrative demo credential in the ignored local `.env` for the internal connection to this disposable instance.
 
-To change ports, set `DRYSHIFT_PORT` in your shell before installation and verification. To stop and resume, use `docker compose stop` and `docker compose start`. Running `python3 install.py` again refreshes the application using the existing snapshot. For a clean reset, `docker compose down` removes the local SCO instance and its data, then `python3 install.py` recreates it. Inspect startup failures with `docker compose logs sco desk`.
+To change ports, set `DRYSHIFT_PORT` (shift board) or `DRYSHIFT_IRIS_PORT` (DeepSeeWeb, default 52794) in your shell before installation and verification. To stop and resume, use `docker compose stop` and `docker compose start`. Running `python3 install.py` again refreshes the application using the existing snapshot. For a clean reset, `docker compose down` removes the local SCO instance and its data, then `python3 install.py` recreates it. Inspect startup failures with `docker compose logs sco desk`.
 
 ## Monday morning at CrunchCo
 
@@ -39,9 +39,20 @@ Sam has one hour of crew time. The forecast peaks at 93% outside the Harrisburg 
 6. Open **Suppliers** to plan calls. Prairie Crunch Snacks missed 88 of 199 deadlines. Golden Oven Bakery missed 93 of 221. Across all suppliers, 1,006 of 1,267 due purchase orders arrived in full on time.
 7. In **Briefing**, choose **Floor crew**, move Outdoor humidity to the top, then choose **Print or save PDF**. Switch to **Purchasing** to put supplier calls first. Each team has its own saved widget list in this browser.
 
-### PDF reports for IRIS BI
+### Report Studio in DeepSeeWeb (DPI-I-282)
 
-The [Community Opportunity DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) asks for ordered lists of IRIS BI widgets that can be printed as PDFs. [Dry.Briefing](iris/Dry/Briefing.cls) creates the native `DryShift/Monday.dashboard` and two pivots in SC. The web report uses the same MDX definitions as the default widgets. It always reads all 12 hours and all suppliers, even if someone filters their native dashboard. Reinstalling restores missing widgets’ source pivots and preserves existing dashboard and pivot edits. The web report runs the queries through [Dry.Api](iris/Dry/Api.cls), pairs the results with the current move plan and lets Sam hide or reorder sections. The report designer lives in DryShift. Select **Save as PDF** in the browser print dialog for a [handoff like this one](docs/shift-lead.pdf).
+The [Community Opportunity DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) asks for IRIS BI widgets arranged on one or several lists and printed to PDF, inside DeepSeeWeb. DryShift ships that feature as a change to DeepSeeWeb itself: [report-studio.patch](deepseeweb/report-studio.patch) applies to [intersystems-community/DeepSeeWeb](https://github.com/intersystems-community/DeepSeeWeb) 4.0.33 and adds **Report Studio**. The installer installs DeepSeeWeb from the IPM registry and deploys the [built app](deepseeweb/dsw-report-studio.zip) to `/dsw/` on the local SCO web server.
+
+![Report Studio in DeepSeeWeb with the DryShift Monday dashboard laid out on A4 pages](docs/report-studio.png)
+
+1. Open [DeepSeeWeb](http://127.0.0.1:52794/dsw/index.html#/SC/DryShift/Monday.dashboard). Sign in as `DryDesk` with the `DRY_KEY` value from `.env` and namespace `SC`.
+2. Select **Report Studio** in the header. The first visit lays out both Monday widgets, Outdoor humidity and Supplier deadlines, on an A4 page behind a cover page.
+3. Drag widgets from the library onto pages, or press **+**. The dashboard picker adds widgets from any other dashboard in SC, so one report can combine several dashboards. Each page has a heading, one or two columns and blocks in four heights. Note blocks hold commentary for the floor crew.
+4. Select **Export PDF**. DeepSeeWeb writes `<title>-<date>.pdf` with a cover and contents, page numbers, bookmarks and a searchable text layer, like [this Monday report](docs/report-studio-sample.pdf). **Print** sends the same pages to the browser print dialog.
+
+Every block is drawn through DeepSeeWeb's own single-widget mode at the exact size it has on the page, so the PDF matches the editor. Reports are saved per namespace in the browser and move between browsers with **Export layout** and **Import layout**. The studio has light and [dark](docs/report-studio-dark.png) modes and keyboard shortcuts. To use a different port, set `DRYSHIFT_IRIS_PORT` before installation.
+
+DryShift's own shift board keeps its role-based [briefing](docs/shift-lead.pdf) (step 7 above), which pairs the same MDX queries with the move plan through [Dry.Api](iris/Dry/Api.cls). [Dry.Briefing](iris/Dry/Briefing.cls) creates the native `DryShift/Monday.dashboard` and its two pivots that both reports read.
 
 ### Power BI · Where is stock still exposed?
 
@@ -114,7 +125,7 @@ curl 'http://127.0.0.1:8094/api/lots/PART002?day=2026-12-14'
 curl 'http://127.0.0.1:8094/api/board?slots=20&minutes=60'
 ```
 
-The tests compare the optimizer with exhaustive search on small cases, exercise the API at the cutoff and check the replay, cube totals and move values. The board accepts 0–40 spaces and 0–120 minutes. To inspect the issue directly, run the following in a POSIX shell.
+The tests compare the optimizer with exhaustive search on small cases, exercise the API at the cutoff and check the replay, cube totals and move values. Two more check that DeepSeeWeb on the SCO web server serves Report Studio and reads both Monday widgets. The board accepts 0–40 spaces and 0–120 minutes. To inspect the issue directly, run the following in a POSIX shell.
 
 ```sh
 docker compose exec -T sco iris session IRIS -U SC <<'IRIS'
@@ -137,7 +148,7 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Windows Desktop refresh and filter results](#power-bi--where-is-stock-still-exposed) using a captured SCO response. | + |
 | IPM Package Deployment | Published on the public IPM registry as [`dryshift` 1.1.0](https://pm.community.intersystems.com/packages/dryshift): `zpm "install dryshift"` then `zpm "list"` ([install and verify](#ipm-deployment)). Registry archive checked on a fresh SCO CE instance (`Activate SUCCESS`). Offline copy: [dryshift-1.1.0.tgz](https://himanshu748.github.io/dryshift/dryshift-1.1.0.tgz). | + |
 | Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
-| Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · [Arrange BI widgets by team](#pdf-reports-for-iris-bi) · [Sample PDF](docs/shift-lead.pdf). | + |
+| Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · Built inside DeepSeeWeb: [Report Studio](#report-studio-in-deepseeweb-dpi-i-282) arranges widgets from one or several IRIS BI dashboards on pages and exports them as a PDF. [DeepSeeWeb source patch](deepseeweb/report-studio.patch), deployed by the installer at `/dsw/` · [Sample PDF](docs/report-studio-sample.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | First bug: [#72](https://github.com/intersystems-community/sco-bug-reports/issues/72) OpenAPI marks only `uid` required, the API demands `siteLocationId`/`lineNumber`. Second bug: [#73](https://github.com/intersystems-community/sco-bug-reports/issues/73) OpenAPI gives the wrong type for `hasContract` and `weight`. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
 | Complete the Survey | Submitted the SCO contest participant questionnaire on Dec 14, 2026 with this app's Open Exchange link. | + |
 | First Article on Developer Community | Published Dec 14, 2026: https://community.intersystems.com/post/weather-forecast-sco-issue-humidity-alerts-intersystems-supply-chain-orchestrator | + |

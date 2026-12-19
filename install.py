@@ -3,6 +3,8 @@
 import hashlib
 import io
 import os
+import re
+import tempfile
 from pathlib import Path
 import secrets
 import subprocess
@@ -18,6 +20,12 @@ SNAPSHOT = "90f15b90705043aab2cd79092db925acc3604a62"
 REPO = "isc-chlangle/sc-developer-contest-setup"
 IPM = "https://pm.community.intersystems.com/packages/zpm/0.10.11/installer"
 IPM_HASH = "dd992e92e0958c5cbcb304d7cb73abece561a1b35e76bf1e83746e5fdc070908"
+IRIS_URL = "http://127.0.0.1:" + os.getenv("DRYSHIFT_IRIS_PORT", "52794")
+# DeepSeeWeb with Report Studio (InterSystems Ideas DPI-I-282), built from
+# deepseeweb/report-studio.patch on top of DeepSeeWeb 4.0.33.
+DSW_VERSION = "4.0.32"
+DSW_BUILD = "deepseeweb/dsw-report-studio.zip"
+DSW_HASH = "3bdca3ca31b2389da87ecdf5075679d99e4e86929fb239c18cd00a1488ae69c3"
 
 
 def fetch_data():
@@ -133,6 +141,32 @@ def install_module():
         raise RuntimeError("IPM module install failed")
 
 
+def install_dsw():
+    """DeepSeeWeb from the IPM registry, then the Report Studio build over its web files."""
+    plain = lambda text: re.sub(r"\x1b\[[0-9;]*m", "", text)
+    listing = plain(session("SC", 'zpm "list"'))
+    if not re.search(r"^dsw\s", listing, re.M):
+        repos = plain(session("SC", 'zpm "repo -list"'))
+        if "pm.community.intersystems.com" not in repos:
+            session("SC", 'zpm "repo -r -n registry -url https://pm.community.intersystems.com/"')
+        output = plain(session("SC", f'zpm "install dsw {DSW_VERSION}"'))
+        print(output, flush=True)
+        if "[SC|dsw]" not in output or "Activate SUCCESS" not in output:
+            raise RuntimeError("DeepSeeWeb install failed")
+    payload = (ROOT / DSW_BUILD).read_bytes()
+    if hashlib.sha256(payload).hexdigest() != DSW_HASH:
+        raise RuntimeError("Report Studio build checksum mismatch")
+    with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(io.BytesIO(payload)) as build:
+        for name in build.namelist():
+            target = (Path(tmp) / name).resolve()
+            if not str(target).startswith(str(Path(tmp).resolve()) + os.sep):
+                raise RuntimeError(f"Unexpected path in Report Studio build: {name}")
+        build.extractall(tmp)
+        subprocess.run(
+            COMPOSE + ["cp", tmp + "/.", "sco:/usr/irissys/csp/dsw/"], check=True
+        )
+
+
 if __name__ == "__main__":
     fetch_data()
     config = ROOT / ".env"
@@ -171,6 +205,8 @@ if __name__ == "__main__":
         COMPOSE + ["run", "--rm", "--no-deps", "desk", "bootstrap"], check=True
     )
     check("SC", ["set sc=##class(Dry.Briefing).Install()"])
+    print("Installing DeepSeeWeb with Report Studio...", flush=True)
+    install_dsw()
     subprocess.run(
         COMPOSE + ["up", "-d", "--no-deps", "--force-recreate", "desk"], check=True
     )
@@ -178,6 +214,11 @@ if __name__ == "__main__":
         try:
             with urllib.request.urlopen(URL + "/api/board", timeout=10):
                 print("DryShift ready at", URL)
+                print(
+                    "Report Studio (DeepSeeWeb):",
+                    IRIS_URL + "/dsw/index.html#/SC/DryShift/Monday.dashboard",
+                    "· sign in as DryDesk with DRY_KEY from .env, namespace SC",
+                )
                 break
         except OSError:
             time.sleep(1)

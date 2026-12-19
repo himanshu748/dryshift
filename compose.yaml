@@ -13,6 +13,9 @@ services:
     volumes:
       - ./iris:/dryshift/iris:ro
       - ./data:/dryshift/data:ro
+    # IRIS web server, local only: DeepSeeWeb with Report Studio at /dsw/
+    ports:
+      - "127.0.0.1:${DRYSHIFT_IRIS_PORT:-52794}:52773"
   desk:
     image: *sco
     working_dir: /dryshift
