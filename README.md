@@ -4,7 +4,7 @@
 
 Built for the [InterSystems Holiday Rush Supply Chain contest](https://openexchange.intersystems.com/contest/50). The app runs on InterSystems Supply Chain Orchestrator Community Edition 2026.1-1.7.3.
 
-[Try Monday online](https://himanshu748.github.io/dryshift/) · [Watch the 80-second demo](https://himanshu748.github.io/dryshift/dryshift.mp4) · [Read the shift briefing](docs/shift-lead.pdf)
+[Open the live app on InterSystems Developer Cloud](https://dryshift.developer.iris-cloud.app/) · [Try the Monday replay](https://himanshu748.github.io/dryshift/) · [Watch the 3-minute demo](docs/dryshift-demo.mp4) · [Read the shift briefing](docs/shift-lead.pdf)
 
 ![DryShift shift board with three planned moves on the warehouse map](docs/board.png)
 
@@ -147,13 +147,13 @@ Expect one open row for DryShift-LOC-WARE-001 on the replay.
 | Docker Container Usage | [Compose](compose.yaml) and [installer](install.py) launch the specified SCO release. | + |
 | Business Intelligence Visualization | [Power BI project](powerbi/DryShift.pbip) · Filter remaining exposure by rack and inspect bins. [Windows Desktop refresh and filter results](#power-bi--where-is-stock-still-exposed) using a captured SCO response. | + |
 | IPM Package Deployment | Published on the public IPM registry as [`dryshift` 1.1.1](https://pm.community.intersystems.com/packages/dryshift): `zpm "install dryshift"` then `zpm "list"` ([install and verify](#ipm-deployment)). Registry archive checked on a fresh SCO CE instance (`Activate SUCCESS`). Offline copy: [dryshift-1.1.1.tgz](https://himanshu748.github.io/dryshift/dryshift-1.1.1.tgz). | + |
-| Online Demo | [Interactive Monday replay](https://himanshu748.github.io/dryshift/) · Public snapshot, no login required. | + |
+| Online Demo | [Live app on InterSystems Developer Cloud](https://dryshift.developer.iris-cloud.app/) · The full SCO CE container, deployed from this repository's `Dockerfile` (see [devcloud/](devcloud/)), with live NWS updates. Also an [interactive Monday replay](https://himanshu748.github.io/dryshift/) on a public snapshot. No login required for either. | + |
 | Implement an InterSystems Community Idea | [DPI-I-282](https://ideas.intersystems.com/ideas/DPI-I-282) · Built inside DeepSeeWeb: [Report Studio](#report-studio-in-deepseeweb-dpi-i-282) arranges widgets from one or several IRIS BI dashboards on pages and exports them as a PDF. [Pull request #482 to DeepSeeWeb](https://github.com/intersystems-community/DeepSeeWeb/pull/482) · [source patch](deepseeweb/report-studio.patch), deployed by the installer at `/dsw/` · [Sample PDF](docs/report-studio-sample.pdf). | + |
 | Find a Bug in Supply Chain Orchestrator | First bug: [#72](https://github.com/intersystems-community/sco-bug-reports/issues/72) OpenAPI marks only `uid` required, the API demands `siteLocationId`/`lineNumber`. Second bug: [#73](https://github.com/intersystems-community/sco-bug-reports/issues/73) OpenAPI gives the wrong type for `hasContract` and `weight`. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
 | Complete the Survey | Submitted the SCO contest participant questionnaire on Dec 14, 2026 with this app's Open Exchange link. | + |
 | First Article on Developer Community | Published Dec 14, 2026: https://community.intersystems.com/post/weather-forecast-sco-issue-humidity-alerts-intersystems-supply-chain-orchestrator | + |
 | Second Article on Developer Community | Published Dec 14, 2026: https://community.intersystems.com/post/20-spaces-60-minutes-two-resource-planner-embedded-python-and-printable-iris-bi-briefings | + |
-| Video | [Monday walkthrough](https://himanshu748.github.io/dryshift/dryshift.mp4) · Sam checks the humidity alert, compares moves and assigns the crew, 1 min 20 sec. | + |
+| Video | [Sam's Monday with DryShift](docs/dryshift-demo.mp4) · 2 min 59 sec, captioned: the humidity alert, the move plan, supplier deadlines, then Report Studio in DeepSeeWeb building and exporting the PDF briefing ([source](video/)). Also the shorter [Monday walkthrough](https://himanshu748.github.io/dryshift/dryshift.mp4), 1 min 20 sec. | + |
 
 ## Sources and licenses
 
