@@ -13,12 +13,15 @@ from urllib import request, error, parse
 AUTH = base64.b64encode(("DryDesk:" + os.environ["DRY_KEY"]).encode()).decode()
 KPI = "/api/SC/scbi/v1/kpi/"
 FORECAST = "https://api.weather.gov/gridpoints/CTP/109,38/forecast/hourly"
+# Compose defaults; the single-container live demo (devcloud/) sets both.
+SCO_URL = os.getenv("DRYSHIFT_SCO_URL", "http://sco:52773")
+LISTEN_PORT = int(os.getenv("DRYSHIFT_LISTEN_PORT", "8094"))
 
 
 def sco(path, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     req = request.Request(
-        "http://sco:52773" + path,
+        SCO_URL + path,
         data=data,
         headers={"Authorization": "Basic " + AUTH, "Content-Type": "application/json"},
     )
@@ -197,4 +200,4 @@ if __name__ == "__main__":
             print(exc.url, exc.code, exc.read().decode()[:900])
             raise
     else:
-        ThreadingHTTPServer(("0.0.0.0", 8094), Handler).serve_forever()
+        ThreadingHTTPServer(("0.0.0.0", LISTEN_PORT), Handler).serve_forever()
