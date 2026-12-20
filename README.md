@@ -8,7 +8,7 @@ Built for the [InterSystems Holiday Rush Supply Chain contest](https://openexcha
 
 ![DryShift shift board with three planned moves on the warehouse map](docs/board.png)
 
-The public demo runs the same interface on an exported SCO snapshot. Try decreasing the dry room to 19 spaces. C-14 replaces C-15, reducing the purchase value moved by $1,980. The [exporter](export_demo.py) uses both planning policies for all 4,961 combinations of space and time. The [browser replay](web/replay.js) also handles date-based lot picks. Run the Docker edition for live NWS updates, native issues, IRIS REST calls and Power BI refresh.
+The GitHub Pages replay runs the same interface on an exported SCO snapshot. The Developer Cloud demo connects to SCO and starts with the captured Monday forecast; use Fetch latest NWS to request current weather. Try decreasing the dry room to 19 spaces. C-14 replaces C-15, reducing the purchase value moved by $1,980. The [exporter](export_demo.py) uses both planning policies for all 4,961 combinations of space and time. The [browser replay](web/replay.js) also handles date-based lot picks. Run the Docker edition for live NWS updates, native issues, IRIS REST calls and Power BI refresh.
 
 ## Run it
 
@@ -18,14 +18,14 @@ The public demo runs the same interface on an exported SCO snapshot. Try decreas
    ```sh
    git clone https://github.com/himanshu748/dryshift.git
    cd dryshift
-   python3 install.py
+   python3 -m install
    ```
 
 3. Wait for both KPI values and the ready message. Open [the shift board](http://127.0.0.1:8094). The installer caches and verifies the official data and IPM installer. Fonts and Monday weather ship with the app. Fetching a new forecast requires access to api.weather.gov.
 
 The installer starts an isolated SCO instance, loads the DryShift IPM module, imports the eight source tables, registers the REST application, adds the weather service to the running SCO production and registers both Business KPIs. The browser connects only to the local dashboard. The installer generates an administrative demo credential in the ignored local `.env` for the internal connection to this disposable instance.
 
-To change ports, set `DRYSHIFT_PORT` (shift board) or `DRYSHIFT_IRIS_PORT` (DeepSeeWeb, default 52794) in your shell before installation and verification. To stop and resume, use `docker compose stop` and `docker compose start`. Running `python3 install.py` again refreshes the application using the existing snapshot. For a clean reset, `docker compose down` removes the local SCO instance and its data, then `python3 install.py` recreates it. Inspect startup failures with `docker compose logs sco desk`.
+To change ports, set `DRYSHIFT_PORT` (shift board) or `DRYSHIFT_IRIS_PORT` (DeepSeeWeb, default 52794) in your shell before installation and verification. To stop and resume, use `docker compose stop` and `docker compose start`. Running `python3 -m install` again refreshes the application using the existing snapshot. For a clean reset, `docker compose down` removes the local SCO instance and its data, then `python3 -m install` recreates it. Inspect startup failures with `docker compose logs sco desk`.
 
 ## Monday morning at CrunchCo
 
@@ -93,7 +93,7 @@ Installation succeeded when the output shows `Activate SUCCESS` and `zpm "list"`
 
 The installer adds IPM 0.10.11 and loads [the package](module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
 
-Run `python3 install.py` first when upgrading a pre-IPM installation. It reuses the SCO container with its existing health check and preserves saved dashboard layouts and pivot filters. These reload commands send the current manifest to that container using the original source mount.
+Run `python3 -m install` first when upgrading a pre-IPM installation. It reuses the SCO container with its existing health check and preserves saved dashboard layouts and pivot filters. These reload commands send the current manifest to that container using the original source mount.
 
 ```sh
 docker compose exec -T sco sh -ec '
