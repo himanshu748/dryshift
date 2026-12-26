@@ -1,14 +1,39 @@
 # DryShift
 
-**TL;DR** · DryShift helps CrunchCo decide which lots to move before a humid shift. Give it 20 dry room spaces and 60 crew minutes. On the Monday replay, it selects three lots worth **$66,203** in 54 minutes. Moving the earliest expiries that fit would stage $38,385. Both plans exclude stock inside the 21-day shipping hold.
+**TL;DR:** Humid air is on the way, the dry room has 20 free spaces and the crew has 60 minutes. Which lots should move first? Moving whatever expires first stages $38,385 of stock. **DryShift** finds three lots worth **$66,203** that fit the same limits. Both plans leave out stock that is already too close to expiry to ship.
 
-Built for the [InterSystems Holiday Rush Supply Chain contest](https://openexchange.intersystems.com/contest/50). The app runs on InterSystems Supply Chain Orchestrator Community Edition 2026.1-1.7.3.
+The forecast also opens an issue in InterSystems Supply Chain Orchestrator (SCO), so the shift lead sees the alert and the move list together. DryShift was built for the [InterSystems Holiday Rush Supply Chain contest](https://openexchange.intersystems.com/contest/50), runs on SCO Community Edition 2026.1-1.7.3 and covers all four contest tasks.
 
-[Open the live app on InterSystems Developer Cloud](https://dryshift.developer.iris-cloud.app/) · [Try the Monday replay](https://himanshu748.github.io/dryshift/) · [Watch the 3-minute demo](docs/dryshift-demo.mp4) · [Read the shift briefing](docs/shift-lead.pdf)
+**[Open the live app](https://dryshift.developer.iris-cloud.app/)** (no login) · [Watch the 3-minute demo](docs/dryshift-demo.mp4) · [Read the solver](iris/planner.py) · [Read the shift briefing](docs/shift-lead.pdf)
 
 ![DryShift shift board with three planned moves on the warehouse map](docs/board.png)
 
-The GitHub Pages replay runs the same interface on an exported SCO snapshot. The Developer Cloud demo connects to SCO and starts with the captured Monday forecast; use Fetch latest NWS to request current weather. Try decreasing the dry room to 19 spaces. C-14 replaces C-15, reducing the purchase value moved by $1,980. The [exporter](export_demo.py) uses both planning policies for all 4,961 combinations of space and time. The [browser replay](web/replay.js) also handles date-based lot picks. Run the Docker edition for live NWS updates, native issues, IRIS REST calls and Power BI refresh.
+## Try it in two minutes
+
+1. Open the [live app](https://dryshift.developer.iris-cloud.app/) with **Monday replay** selected at the top right. Select **+$27,818 vs. expiry-first** to see both plans side by side.
+2. Close the panel and press **−** once under **Dry room spaces**. With 19 spaces, C-14 replaces C-15 and the plan becomes $64,223. Select **Reset** to go back.
+3. Select **Peak humidity**. The hourly readings peak at 93%, which is above the 85% limit, so the SCO issue is open.
+4. Open **Lot finder** and compare ship dates for peppermint bark (PART002). December 11 picks the lot expiring January 2. December 14 picks the one expiring January 9.
+
+## What is interesting technically
+
+- **The solver is exact.** A two-resource dynamic program runs inside IRIS as Embedded Python and finds the most valuable set of lots for the spaces and minutes available. The tests compare it with exhaustive search on small cases.
+- **Report Studio is built inside DeepSeeWeb.** Drag IRIS BI widgets onto pages and export them as a PDF ([how it works](#report-studio-in-deepseeweb-dpi-i-282)). It implements community idea DPI-I-282 and is open upstream as [pull request #482](https://github.com/intersystems-community/DeepSeeWeb/pull/482).
+
+The stock comes from the contest data and the forecast from the National Weather Service. Rack positions, indoor humidity and handling times are simulated. The [planning assumptions](#planning-assumptions) explain how.
+
+## The four contest tasks
+
+| Contest task | In DryShift |
+| --- | --- |
+| Supplier on-time KPI | A cube and the DryOnTime Business KPI: 1,006 of 1,267 due orders arrived in full on time (79.4%) |
+| Next-expiring lot API | An IRIS REST route in SC that picks the earliest lot with more than 21 days left on ship day |
+| Humidity alerts | A weather service in the SCO production drives the DryPeakRH Business KPI, which opens, updates or closes one SCO issue |
+| Warehouse dashboard | The shift board above, plus a native IRIS BI dashboard with humidity and supplier deadlines |
+
+## Live app and replay
+
+The [GitHub Pages replay](https://himanshu748.github.io/dryshift/) runs the same interface on an exported SCO snapshot. The Developer Cloud demo connects to SCO and starts with the captured Monday forecast; use Fetch latest NWS to request current weather. The [exporter](export_demo.py) uses both planning policies for all 4,961 combinations of space and time. The [browser replay](web/replay.js) also handles date-based lot picks. Run the Docker edition for live NWS updates, native issues, IRIS REST calls and Power BI refresh.
 
 ## Run it
 
@@ -91,7 +116,7 @@ SC> zpm "list"
 
 Installation succeeded when the output shows `Activate SUCCESS` and `zpm "list"` lists `dryshift 1.1.1`. The registry archive was checked on Dec 19, 2026: installed with `zpm "install dryshift 1.1.1"` on an SCO CE `2026.1-1.7.3` container with IPM 0.10.11, it reached `Activate SUCCESS` and `zpm "list"` showed `dryshift 1.1.1`.
 
-The installer adds IPM 0.10.11 and loads [the package](module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
+The installer adds IPM 0.10.11 and loads [the package](https://github.com/himanshu748/dryshift/blob/main/module.xml) in SC. The package installs the Dry classes and copies both Python modules into IRIS. The Compose mounts supply planning data. Use the full installer above for the initial load, production setup, REST registration and KPI definitions. To reload only the package and check the dashboard on an installed instance, run this from the checkout in a POSIX shell.
 
 Run `python3 -m install` first when upgrading a pre-IPM installation. It reuses the SCO container with its existing health check and preserves saved dashboard layouts and pivot filters. These reload commands send the current manifest to that container using the original source mount.
 
